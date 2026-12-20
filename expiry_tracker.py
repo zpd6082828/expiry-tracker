@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Track expiry dates for vouchers, coupons, subscriptions and certificates.
+
+A tiny zero-dependency CLI. Items are stored as JSON; the tool lists what
+expires soon so nothing valuable lapses unnoticed.
+"""
+import argparse
+import json
+import sys
+from dataclasses import dataclass, asdict
+from datetime import date, datetime
+from pathlib import Path
+
+DEFAULT_FILE = Path.home() / ".expiry-tracker.json"
+
+
+@dataclass
+class Item:
+    name: str
+    expires: str  # ISO date YYYY-MM-DD
+    note: str = ""
+    value: float = 0.0
+
+    @property
+    def expiry_date(self) -> date:
+        return datetime.strptime(self.expires, "%Y-%m-%d").date()
+
+    def days_left(self, today: date | None = None) -> int:
+        return (self.expiry_date - (today or date.today())).days
+
+
+def load(path: Path) -> list[Item]:
+    if not path.exists():
+        return []
+    return [Item(**row) for row in json.loads(path.read_text(encoding="utf-8"))]
+
+
+def save(path: Path, items: list[Item]) -> None:
+    path.write_text(
+        json.dumps([asdict(i) for i in items], ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+def add_item(items: list[Item], item: Item) -> list[Item]:
+    item.expiry_date  # validate date format
+    if any(i.name == item.name for i in items):
+        raise ValueError(f"item already exists: {item.name}")
+    return items + [item]
+
+
+def remove_item(items: list[Item], name: str) -> list[Item]:
+    kept = [i for i in items if i.name != name]
+    if len(kept) == len(items):
+        raise ValueError(f"no such item: {name}")
+    return kept
+
+
+def upcoming(items: list[Item], within_days: int, today: date | None = None) -> list[Item]:
+    return sorted(
+        (i for i in items if i.days_left(today) <= within_days),
+        key=lambda i: i.expiry_date,
+    )
+
+
+def format_item(item: Item, today: date | None = None) -> str:
+    days = item.days_left(today)
+    when = f"{days}d left" if days >= 0 else f"expired {-days}d ago"
+    value = f"  value={item.value:g}" if item.value else ""
+    note = f"  {item.note}" if item.note else ""
+    return f"{item.expires}  {when:>14}  {item.name}{value}{note}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--file", type=Path, default=DEFAULT_FILE)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_add = sub.add_parser("add", help="add an item")
+    p_add.add_argument("name")
+    p_add.add_argument("expires", help="expiry date YYYY-MM-DD")
+    p_add.add_argument("--note", default="")
+    p_add.add_argument("--value", type=float, default=0.0)
+
+    p_rm = sub.add_parser("remove", help="remove an item by name")
+    p_rm.add_argument("name")
+
+    p_list = sub.add_parser("list", help="list items expiring within N days")
+    p_list.add_argument("--within", type=int, default=30)
+
+    args = parser.parse_args(argv)
+    items = load(args.file)
+    try:
+        if args.command == "add":
+            items = add_item(items, Item(args.name, args.expires, args.note, args.value))
+            save(args.file, items)
+            print(f"added: {args.name} expires {args.expires}")
+        elif args.command == "remove":
+            items = remove_item(items, args.name)
+            save(args.file, items)
+            print(f"removed: {args.name}")
+        elif args.command == "list":
+            rows = upcoming(items, args.within)
+            if not rows:
+                print(f"nothing expires within {args.within} days")
+            for item in rows:
+                print(format_item(item))
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
