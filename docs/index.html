@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>expiry-tracker — Never miss an expiry date</title>
+<meta name="description" content="Tiny zero-dependency CLI to track expiry dates for vouchers, coupons and subscriptions.">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f7fb}
+main{max-width:760px;margin:0 auto;padding:64px 24px}
+h1{font-size:44px;margin:0 0 8px}
+.tagline{font-size:20px;color:#444;margin:0 0 32px}
+h2{margin-top:40px}
+pre{background:#16162a;color:#e8e8f0;padding:16px 20px;border-radius:8px;overflow-x:auto}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}
+a{color:#3b5bdb}
+.btn{display:inline-block;background:#1a1a2e;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600}
+footer{margin-top:56px;color:#666;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>expiry-tracker</h1>
+<p class="tagline">Never miss an expiry date. A tiny, zero-dependency CLI to track expiry dates for vouchers, coupons and subscriptions.</p>
+<a class="btn" href="https://github.com/zpd6082828/expiry-tracker">View on GitHub</a>
+<h2>Features</h2>
+<ul>
+<li>Track vouchers, coupons, subscriptions and any dated item from your terminal</li>
+<li>Zero dependencies — pure Python 3.10+ standard library</li>
+<li>Local-first: your data stays in a plain JSON file you control</li>
+<li>Due-soon warnings and overdue highlighting at a glance</li>
+<li>JSON output for scripting and automation</li>
+</ul>
+<h2>Install</h2>
+<pre><code>git clone https://github.com/zpd6082828/expiry-tracker.git
+cd expiry-tracker
+python3 expiry_tracker.py add "Coffee voucher" 2026-12-31
+python3 expiry_tracker.py list</code></pre>
+<p>Latest release: v0.2.0. See the <a href="https://github.com/zpd6082828/expiry-tracker">GitHub repository</a> for documentation and releases.</p>
+<footer>expiry-tracker is open source under the MIT License.</footer>
+</main>
+</body>
+</html>
