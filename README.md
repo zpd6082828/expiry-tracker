@@ -36,3 +36,11 @@ Requires Python 3.10+. No third-party dependencies.
 ## License
 
 MIT
+
+## Tags and calendar export (v0.2)
+
+```bash
+python3 expiry_tracker.py add "Gate fee voucher" 2026-12-27 --value 15 --tag gate
+python3 expiry_tracker.py list --within 30 --tag gate
+python3 expiry_tracker.py export-ics --remind-days 2 > reminders.ics  # import into any calendar app
+```
